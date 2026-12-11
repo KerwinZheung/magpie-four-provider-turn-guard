@@ -65,7 +65,10 @@ function identity(body, ctx) {
 }
 
 function limitOf(options) {
-  return Number.isSafeInteger(options.turnLimit) && options.turnLimit > 0 ? options.turnLimit : DEFAULT_LIMIT;
+  // Same knob as the middleware: the configured turnLimit (alias maxTurns),
+  // and only DEFAULT_LIMIT when nothing is configured.
+  const value = options.turnLimit ?? options.maxTurns;
+  return Number.isSafeInteger(value) && value > 0 ? value : DEFAULT_LIMIT;
 }
 
 function ttlOf(options) {

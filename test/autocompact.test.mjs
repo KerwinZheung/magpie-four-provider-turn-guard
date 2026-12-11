@@ -92,6 +92,12 @@ test("threshold options work and a naturally larger total is never lowered", () 
   assert.equal(onResponse(high, context(3, { options })).usage.total_tokens, 400000);
 });
 
+test("maxTurns is the same threshold as turnLimit", () => {
+  const options = { maxTurns: 3, signalTokens: 300000 };
+  assert.equal(onResponse(response(), context(2, { options })), undefined);
+  assert.equal(onResponse(response(), context(3, { options })).usage.total_tokens, 300000);
+});
+
 test("invalid request thresholds fall back to the default 100-request boundary", () => {
   for (const turnLimit of ["invalid", 0, -1, 1.5, NaN, Infinity]) {
     const options = { turnLimit };

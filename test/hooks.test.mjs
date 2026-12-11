@@ -178,6 +178,15 @@ test("an explicit turn limit is used when recovering corrupt state", async (t) =
   assert.equal((await onRequest(request(), { ...ctx, options }))[marker].attempts, 4);
 });
 
+test("maxTurns is the same knob as turnLimit", async (t) => {
+  const { directory, ctx } = await fixture(t);
+  await onRequest(request(), ctx);
+  const [file] = (await readdir(directory)).filter((name) => name.endsWith(".json"));
+  await writeFile(path.join(directory, file), "{broken");
+  const options = { ...ctx.options, maxTurns: 3 };
+  assert.equal((await onRequest(request(), { ...ctx, options }))[marker].attempts, 4);
+});
+
 test("a cancelled request does not reserve another attempt", async (t) => {
   const { directory, ctx } = await fixture(t);
   const controller = new AbortController();

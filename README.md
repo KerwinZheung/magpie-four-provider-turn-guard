@@ -3,8 +3,8 @@
 面向 Magpie 的独立百轮上下文保护插件，自动识别 **OmniAI、APIKey.Casa、APIFULI、星驰（Xingchi）** 四家 provider。默认按 Magpie 每次 provider 尝试所提供的 `ctx.provider.id` 精确识别；标准 provider 也可按精确上游 origin 识别，不依赖模型名称片段、不读取账号凭据。
 
 - 每个 Codex 路由组、模型、key、thread 和 context window 独立计数。
-- 每个会话达到 **100 次模型请求尝试**，或历史/回复累计达到 **100 个模型输出项**，Codex 成功回复会发出原生自动压缩信号；失败尝试也计数，不因 provider fallback 重复计数。
-- ZCode、DSH 使用参考项目的结构化 checkpoint 策略：达到 100 个历史模型回复组时，把前 70 轮折叠为锚点摘要并保留最近 30 轮。Codex 的健康会话优先使用原生压缩；只有旧会话已跨过上游限制时才在上游前做 checkpoint 救援。
+- 每个会话达到配置的 `turnLimit`（默认 **100**）次模型请求尝试，或历史/回复累计达到 `modelItemLimit`（默认同 `turnLimit`）个模型输出项，Codex 成功回复会发出原生自动压缩信号；失败尝试也计数，不因 provider fallback 重复计数。
+- ZCode、DSH 使用参考项目的结构化 checkpoint 策略：达到 `turnLimit` 个历史模型回复组时，把前 `turnLimit - 30` 轮折叠为锚点摘要并保留最近 30 轮。Codex 的健康会话优先使用原生压缩；只有旧会话已跨过上游限制时才在上游前做 checkpoint 救援。
 - 支持 Responses、OpenAI Chat Completions、Anthropic Messages。Codex 的持久计数按逻辑路由组请求执行一次；checkpoint 在每次实际 provider 尝试前按精确 provider ID 判断，其他 provider 直通不变。
 - 不创建、重命名或修改 Magpie 路由组；不修改四个 provider 插件的登录、key、模型目录或签到代码。
 
@@ -49,6 +49,12 @@ magpie plugin add "D:\Plugins\magpie-four-provider-turn-guard\package"
   "nativeCompaction": true,
   "historyRecovery": true
 }
+```
+
+`turnLimit` 就是「多少轮开始压缩」，改成 30 就从第 30 轮起生效，100 只是没配置时的默认值，不会覆盖你设的数字（`maxTurns` 是同一个开关的别名）。`modelItemLimit` 同理，用于历史输出项过多时提前触发 Codex 原生压缩；`0` 表示关闭该项判断。改完 Options 需要重新加载插件（`magpie plugin off/on <spec>`）才会生效。命令行等价写法：
+
+```bash
+magpie plugin options github:KerwinZheung/magpie-four-provider-turn-guard '{"turnLimit":60}'
 ```
 
 本插件不会自动卸载、停用或改写任何现有插件。不要同时启用多个负责同一会话的百轮保护插件，否则可能发生双重计数或重复压缩；切换时应由用户自行决定停用哪一个。四个 provider 插件继续独立使用，不应移除。

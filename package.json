@@ -1,9 +1,18 @@
 {
   "name": "magpie-four-provider-turn-guard",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
-  "files": ["scope.mjs", "session-turn-limit.hooks.mjs", "session-turn-limit.middleware.mjs", "checkpoint.mjs", "README.md", "LICENSE", "test/*.mjs", "test/*.py"],
+  "files": [
+    "scope.mjs",
+    "session-turn-limit.hooks.mjs",
+    "session-turn-limit.middleware.mjs",
+    "checkpoint.mjs",
+    "README.md",
+    "LICENSE",
+    "test/*.mjs",
+    "test/*.py"
+  ],
   "description": "为 OmniAI、APIKey.Casa、APIFULI、星驰提供 Codex 原生压缩与 Codex/ZCode/DSH 百轮 checkpoint。",
   "license": "MIT",
   "repository": {
@@ -11,7 +20,13 @@
     "url": "https://github.com/KerwinZheung/magpie-four-provider-turn-guard.git"
   },
   "homepage": "https://github.com/KerwinZheung/magpie-four-provider-turn-guard#readme",
-  "keywords": ["magpie-plugin", "magpie", "middleware", "codex", "compaction"],
+  "keywords": [
+    "magpie-plugin",
+    "magpie",
+    "middleware",
+    "codex",
+    "compaction"
+  ],
   "magpie": {
     "name": "Four-provider turn guard",
     "summary": {
@@ -22,7 +37,11 @@
     "hooks": "./session-turn-limit.hooks.mjs",
     "options": {
       "enabled": true,
-      "agents": ["codex", "zcode", "dsh"],
+      "agents": [
+        "codex",
+        "zcode",
+        "dsh"
+      ],
       "turnLimit": 100,
       "modelItemLimit": 100,
       "signalTokens": 1000000000,

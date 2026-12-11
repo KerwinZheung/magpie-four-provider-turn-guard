@@ -30,6 +30,14 @@ function object(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+// One knob, one meaning. `turnLimit` is what the plugin is configured with
+// (`maxTurns` is accepted as the checkpoint module's name for it); 100 is only
+// the fallback when neither is set, never an override of a configured value.
+function turnLimitOf(options) {
+  const value = options.turnLimit ?? options.maxTurns;
+  return Number.isSafeInteger(value) && value > 0 ? value : 100;
+}
+
 function metadataObject(value) {
   if (typeof value === "string") {
     try { value = JSON.parse(value); } catch { return undefined; }
@@ -173,7 +181,7 @@ export function onProvider(body, ctx) {
   ctx.state.fourProviderGuardCheckpoint = false;
   if (!ctx.state.fourProviderGuardEnabled || ctx.state[STATE_KEY] !== false || !providerEnabled(ctx)) return;
   const options = object(ctx.options) ? ctx.options : {};
-  const limit = Number.isSafeInteger(options.turnLimit) && options.turnLimit > 0 ? options.turnLimit : 100;
+  const limit = turnLimitOf(options);
   // Codex gets native compaction after a successful boundary reply. A stale
   // window already at the upstream cap needs the second repository's rescue
   // before it can produce any successful response at all.
@@ -221,8 +229,7 @@ function normalized(error) {
 
 function compactionSignal(response, ctx) {
   const options = object(ctx.options) ? ctx.options : {};
-  const limit = Number.isSafeInteger(options.turnLimit) && options.turnLimit > 0
-    ? options.turnLimit : 100;
+  const limit = turnLimitOf(options);
   // A valid native-hook reservation also establishes the thread/window and
   // excludes prewarm/memory requests. History alone must not bypass that scope.
   if (!ctx.state.fourProviderGuardNative || ctx.state.fourProviderGuardCheckpoint || !(ctx.state[COUNT_KEY] > 0) || !object(response) ||
