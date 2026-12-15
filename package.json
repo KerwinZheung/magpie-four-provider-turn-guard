@@ -44,6 +44,11 @@
       ],
       "turnLimit": 100,
       "modelItemLimit": 100,
+      "providerLimits": {
+        "chatflowsai": { "turnLimit": 100, "modelItemLimit": 100 },
+        "magpie-plugin-chatflowsai": { "turnLimit": 100, "modelItemLimit": 100 },
+        "https://ai.chatflowsai.com": { "turnLimit": 100, "modelItemLimit": 100 }
+      },
       "signalTokens": 1000000000,
       "nativeCompaction": true,
       "historyRecovery": true

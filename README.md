@@ -45,13 +45,18 @@ magpie plugin add "D:\Plugins\magpie-four-provider-turn-guard\package"
   "agents": ["codex", "zcode", "dsh"],
   "turnLimit": 100,
   "modelItemLimit": 100,
+  "providerLimits": {
+    "chatflowsai": { "turnLimit": 100, "modelItemLimit": 100 },
+    "magpie-plugin-chatflowsai": { "turnLimit": 100, "modelItemLimit": 100 },
+    "https://ai.chatflowsai.com": { "turnLimit": 100, "modelItemLimit": 100 }
+  },
   "signalTokens": 1000000000,
   "nativeCompaction": true,
   "historyRecovery": true
 }
 ```
 
-`turnLimit` 就是「多少轮开始压缩」，改成 30 就从第 30 轮起生效，100 只是没配置时的默认值，不会覆盖你设的数字（`maxTurns` 是同一个开关的别名）。`modelItemLimit` 同理，用于历史输出项过多时提前触发 Codex 原生压缩；`0` 表示关闭该项判断。改完 Options 需要重新加载插件（`magpie plugin off/on <spec>`）才会生效。命令行等价写法：
+`turnLimit` 就是「多少轮开始压缩」，改成 30 就从第 30 轮起生效，100 只是没配置时的默认值，不会覆盖你设的数字（`maxTurns` 是同一个开关的别名）。`modelItemLimit` 同理，用于历史输出项过多时提前触发 Codex 原生压缩；`0` 表示关闭该项判断。新增 `providerLimits` 可按精确 provider ID 或 origin 单独覆盖两个阈值。内置 ChatFlowsAI 默认将两项都设为 100，因此其他站点已有的阈值（例如 90）不会改变。改完 Options 需要重新加载插件（`magpie plugin off/on <spec>`）才会生效。命令行等价写法：
 
 ```bash
 magpie plugin options github:KerwinZheung/magpie-four-provider-turn-guard '{"turnLimit":60}'

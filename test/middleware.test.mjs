@@ -74,6 +74,35 @@ test("normalizes flat HTTP and embedded failed-response envelopes", () => {
   assert.equal(onResponse({ error: SOURCE }, context()).error.code, TARGET);
 });
 
+test("ChatFlowsAI honors its own 100-turn and 100-item limits without changing other providers", () => {
+  const configured = { turnLimit: 60, modelItemLimit: 90, providerLimits: {
+    chatflowsai: { turnLimit: 100, modelItemLimit: 100 },
+    "magpie-plugin-chatflowsai": { turnLimit: 100, modelItemLimit: 100 },
+  } };
+  for (const attempts of [99, 100, 101]) {
+    const ctx = context({ agent: "codex", provider: { id: "chatflowsai", origin: "https://ai.chatflowsai.com" }, options: configured });
+    ctx.state.fourProviderTurnGuardAttempts = attempts;
+    ctx.state.fourProviderTurnGuardModelItems = attempts - 1;
+    const event = { type: "response.completed", response: { status: "completed",
+      output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text: "OK" }] }], usage: { total_tokens: 8 } } };
+    const result = onEvent(event, ctx);
+    if (attempts < 100) assert.equal(result, undefined, `round ${attempts} stays unchanged`);
+    else assert.equal(result.response.usage.total_tokens, 1000000000, `round ${attempts} signals native compaction`);
+  }
+  for (const id of ["magpie-plugin-chatflowsai"]) {
+    const makeBody = turns => ({ messages: Array.from({ length: turns }, (_, i) => [
+      { role: "user", content: `User ${i}` }, { role: "assistant", content: `Reply ${i}` },
+    ]).flat() });
+    for (const turns of [99, 100, 101]) {
+      const body = makeBody(turns);
+      const ctx = context({ agent: "zcode", protocol: "chat", provider: { id }, options: configured }, body);
+      const result = onProvider(body, ctx);
+      if (turns < 100) assert.equal(result, undefined, `${id} round ${turns} passes unchanged`);
+      else assert.ok(result, `${id} round ${turns} checkpoints`);
+    }
+  }
+});
+
 test("does not remap a non-target provider or a lookalike domain", () => {
   for (const provider of [
     { id: "other", origin: "https://other.example" },

@@ -1,6 +1,7 @@
 // Magpie gateway middleware; no Node/Bun imports or network requests.
 // Install the package directory to include the durable request counter hook.
 // Options: { off: false, turnLimit: 100, modelItemLimit: 100,
+//            providerLimits: { chatflowsai: { turnLimit: 100, modelItemLimit: 100 } },
 //            signalTokens: 1000000000, providers: [...], origins: [...] }
 // See README for the default community relay scope and selector overrides.
 // After reply 100 (or the model-item limit), signal native auto-compaction.
@@ -36,6 +37,14 @@ function object(value) {
 function turnLimitOf(options) {
   const value = options.turnLimit ?? options.maxTurns;
   return Number.isSafeInteger(value) && value > 0 ? value : 100;
+}
+
+function providerOptions(ctx) {
+  const options = object(ctx.options) ? ctx.options : {};
+  const perProvider = object(options.providerLimits) ? options.providerLimits : {};
+  const provider = object(ctx.provider) ? ctx.provider : {};
+  const override = [provider.id, provider.origin].find((key) => typeof key === "string" && object(perProvider[key]));
+  return override ? { ...options, ...perProvider[override] } : options;
 }
 
 function metadataObject(value) {
@@ -180,7 +189,7 @@ export function onProvider(body, ctx) {
   // not an already-folded body or the previous provider's decision.
   ctx.state.fourProviderGuardCheckpoint = false;
   if (!ctx.state.fourProviderGuardEnabled || ctx.state[STATE_KEY] !== false || !providerEnabled(ctx)) return;
-  const options = object(ctx.options) ? ctx.options : {};
+  const options = providerOptions(ctx);
   const limit = turnLimitOf(options);
   // Codex gets native compaction after a successful boundary reply. A stale
   // window already at the upstream cap needs the second repository's rescue
@@ -228,7 +237,7 @@ function normalized(error) {
 }
 
 function compactionSignal(response, ctx) {
-  const options = object(ctx.options) ? ctx.options : {};
+  const options = providerOptions(ctx);
   const limit = turnLimitOf(options);
   // A valid native-hook reservation also establishes the thread/window and
   // excludes prewarm/memory requests. History alone must not bypass that scope.
