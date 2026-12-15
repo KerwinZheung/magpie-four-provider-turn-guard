@@ -5,10 +5,12 @@ export const DEFAULT_PROVIDERS = [
   "apikeycasa", "apikey", "https-apikey-casa-v1", "magpie-apikeycasa", "magpie-plugin-apikeycasa",
   "apifuli", "magpie-plugin-apifuli",
   "xingchi", "xingchiapi", "magpie-plugin-xingchi",
+  "chatflowsai", "magpie-plugin-chatflowsai",
 ];
 export const DEFAULT_ORIGINS = [
   "https://sub.omniai.cc", "https://apikey.casa", "https://apifuli.com",
   "https://api.xingchiapi.com", "https://xingchiapi.com",
+  "https://ai.chatflowsai.com",
 ];
 export const DEFAULT_AGENTS = ["codex", "zcode", "dsh"];
 

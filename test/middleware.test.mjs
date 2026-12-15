@@ -92,6 +92,7 @@ const relayScope = [
   { ids: ["omniai"], origins: ["https://sub.omniai.cc"] },
   { ids: ["apikey", "https-apikey-casa-v1"], origins: ["https://apikey.casa"] },
   { ids: ["xingchi", "xingchiapi"], origins: ["https://xingchiapi.com"] },
+  { ids: ["chatflowsai", "magpie-plugin-chatflowsai"], origins: ["https://ai.chatflowsai.com"] },
 ];
 
 for (const { ids, origins } of relayScope) {
@@ -119,7 +120,6 @@ test("relay matching rejects API-key name fragments and domains embedded in othe
   const providers = [
     { id: "anyrouter", origin: "https://anyrouter.top" },
     { id: "anyrouter-2", origin: "https://anyrouter.top" },
-    { id: "chatflowsai", origin: "https://ai.chatflowsai.com" },
     { id: "api666-zzzcoding", origin: "https://api666.zzzcoding.org" },
     { id: "https-cn2-s2api-top", origin: "https://cn2.s2api.top" },
     { id: "https-cn2-s2api-top", origin: "https://api.s2api.top" },

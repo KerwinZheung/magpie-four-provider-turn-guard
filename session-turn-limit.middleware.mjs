@@ -19,7 +19,7 @@ const ITEMS_KEY = "fourProviderTurnGuardModelItems";
 const MARKER = "__magpie_four_provider_turn_guard";
 // Exact local IDs (including documented aliases) or exact public API origins.
 // Do not match name fragments: "apikey" is a particular relay, not any API key.
-// Provider scope is centralized in scope.mjs (four providers and exact aliases).
+// Provider scope is centralized in scope.mjs (explicit provider IDs and exact aliases).
 const SUMMARY_PREFIX = "Another language model started to solve this problem and produced a summary of its thinking process.";
 const COMPACT_PROMPTS = [
   "You are performing a CONTEXT CHECKPOINT COMPACTION.",

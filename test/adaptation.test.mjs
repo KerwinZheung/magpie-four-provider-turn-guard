@@ -32,17 +32,20 @@ const completed = () => ({ id: "resp-fixture", object: "response", status: "comp
   output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text: "OK" }] }],
   usage: { input_tokens: 100, output_tokens: 5, total_tokens: 105 } });
 
-test("default allowlists recognize the four provider IDs and exact upstream origins", () => {
+test("default allowlists recognize the five provider IDs and exact upstream origins", () => {
   assert.deepEqual(DEFAULT_AGENTS, ["codex", "zcode", "dsh"]);
   assert.deepEqual(DEFAULT_PROVIDERS, [
     "omniai", "magpie-plugin-omniai", "apikeycasa", "apikey", "https-apikey-casa-v1",
     "magpie-apikeycasa", "magpie-plugin-apikeycasa", "apifuli", "magpie-plugin-apifuli",
-    "xingchi", "xingchiapi", "magpie-plugin-xingchi",
+    "xingchi", "xingchiapi", "magpie-plugin-xingchi", "chatflowsai", "magpie-plugin-chatflowsai",
   ]);
-  for (const id of ["omniai", "apikeycasa", "apifuli", "xingchi"]) {
+  for (const id of ["omniai", "apikeycasa", "apifuli", "xingchi", "chatflowsai"]) {
     assert.equal(providerEnabled({ options: {}, provider: { id } }), true, id);
   }
   for (const origin of DEFAULT_ORIGINS) assert.equal(providerEnabled({ options: {}, provider: { id: "custom", origin } }), true, origin);
+  for (const origin of ["https://ai.chatflowsai.com/v1", "https://evil.ai.chatflowsai.com", "https://ai.chatflowsai.com.attacker.example"])
+    assert.equal(providerEnabled({ options: {}, provider: { id: "custom", origin } }), false, origin);
+  assert.equal(providerEnabled({ options: {}, provider: { id: "magpie-plugin-chatflowsai-copy", origin: "https://evil.example" } }), false);
   assert.equal(providerEnabled({ options: {}, provider: { id: "not-apikeycasa-but-similar", origin: "https://evil.example" } }), false);
   assert.equal(providerEnabled({ options: {}, provider: { id: "anything", origin: "https://sub.omniai.cc.evil.example" } }), false);
   assert.equal(providerEnabled({ options: {}, model: "路由组-6astra" }), false,
@@ -287,7 +290,7 @@ test("99-turn non-native history and unrelated providers remain unchanged", () =
 test("three-client and three-protocol checkpoint matrix respects every provider and the 99/100/101 boundary", () => {
   for (const agent of ["codex", "zcode", "dsh"]) {
     for (const protocol of ["responses", "chat", "anthropic"]) {
-      for (const id of ["omniai", "apikeycasa", "apifuli", "xingchi"]) {
+      for (const id of ["omniai", "apikeycasa", "apifuli", "xingchi", "chatflowsai"]) {
         for (const turns of [99, 100, 101]) {
           const body = protocol === "responses" ? codexBody(history(turns))
             : { model: "group/gpt-6-astra", messages: history(turns, protocol) };
