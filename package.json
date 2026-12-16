@@ -1,6 +1,6 @@
 {
   "name": "magpie-four-provider-turn-guard",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "type": "module",
   "files": [
@@ -8,6 +8,7 @@
     "session-turn-limit.hooks.mjs",
     "session-turn-limit.middleware.mjs",
     "checkpoint.mjs",
+    "icon.svg",
     "README.md",
     "LICENSE",
     "test/*.mjs",
@@ -29,6 +30,7 @@
   ],
   "magpie": {
     "name": "Four-provider turn guard",
+    "icon": "https://raw.githubusercontent.com/KerwinZheung/magpie-four-provider-turn-guard/main/icon.svg",
     "summary": {
       "en": "Native Codex compaction and checkpoint protection for OmniAI, APIKey.Casa, APIFULI, Xingchi and ChatFlowsAI; supports Codex, ZCode and DSH.",
       "zh": "为 OmniAI、APIKey.Casa、APIFULI、星驰和 ChatFlowsAI 提供 100 轮守护；支持 Codex 原生压缩及 ZCode/DSH 检查点摘要。"

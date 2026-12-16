@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Four-provider turn guard">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#g)"/>
+  <path d="M32 11l16.5 6.2v12.3c0 10.9-6.8 18.9-16.5 22.8-9.7-3.9-16.5-11.9-16.5-22.8V17.2L32 11z" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M23.5 32.5l6 6 12-13" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="32" y="54.5" font-family="sans-serif" font-size="7" font-weight="700" text-anchor="middle" fill="#e2e8f0">100</text>
+</svg>
